@@ -1,0 +1,18 @@
+# Порт 5433 на хості — щоб не конфліктував з локальним Postgres на 5432.
+services:
+  postgres:
+    image: postgres:16
+    container_name: book-planner-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: book_planner
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+

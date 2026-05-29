@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редагування книги</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap narrow">
+    <h1>Редагування книги</h1>
+    <p th:if="${message}" class="flash" th:text="${message}"></p>
+
+    <form th:action="@{/ui/books/{id}/update(id=${bookId})}" th:object="${bookForm}" method="post" class="stack">
+        <div th:replace="~{::book-fields}"></div>
+        <button type="submit" class="btn">Оновити</button>
+    </form>
+
+<a class="muted" th:href="@{/ui/books}">← до списку</a>
+</main>
+
+<th:block th:fragment="book-fields" th:remove="all">
+    <label>Назва
+        <input type="text" th:field="*{title}" autocomplete="off">
+    </label>
+    <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+
+    <label>Рік
+        <input type="number" th:field="*{releaseYear}" min="1888" max="2100">
+    </label>
+
+    <label>ID OpenLibrary
+        <input type="text" th:field="*{imdbId}" placeholder="OL27448W">
+    </label>
+
+    <label>Опис
+        <textarea rows="6" th:field="*{plotSummary}"></textarea>
+    </label>
+
+    <label>URL обкладинки
+        <input type="url" th:field="*{posterUrl}" placeholder="https://…">
+    </label>
+
+    <label>Усього сторінок у книзі
+        <input type="number" th:field="*{totalPages}" min="1" placeholder="300">
+    </label>
+
+    <div th:if="*{posterUrl != null && !#strings.isEmpty(posterUrl)}" class="poster-preview">
+        <img th:src="*{posterUrl}" alt="Обкладинка" loading="lazy" width="180">
+    </div>
+</th:block>
+</body>
+</html>

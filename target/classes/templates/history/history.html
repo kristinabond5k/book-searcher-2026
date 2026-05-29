@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Історія читання</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap wrap--wide">
+    <h1>Історія читання</h1>
+    <p class="muted">Показано дні, коли ти позначав книгу як «Прочитано».</p>
+
+    <div th:if="${days == null || days.isEmpty()}" class="muted empty-hint">Поки порожньо. Познач книгу прочитаною у
+        <a th:href="@{/ui/books}">бібліотеці</a>.
+    </div>
+
+    <section class="history-timeline" th:if="${days != null && !days.isEmpty()}">
+        <div class="history-day" th:each="d : ${days}">
+            <h2 class="history-day__date"
+                th:text="${T(java.time.format.DateTimeFormatter).ofPattern('dd.MM.yyyy').format(d.date())}">Дата</h2>
+            <div class="history-day__grid">
+                <article class="mini-card mini-card--history" th:each="it : ${d.items()}">
+                    <img th:if="${it.posterUrl() != null && !#strings.isEmpty(it.posterUrl())}"
+                         th:src="${it.posterUrl()}" alt="" loading="lazy">
+                    <div class="mini-card__body">
+                        <a th:href="@{/ui/books/{id}/edit(id=${it.bookId()})}" th:text="${it.title()}">Книга</a>
+                        <p class="muted small" th:if="${it.reviewNote() != null && !#strings.isEmpty(it.reviewNote())}"
+                           th:text="${it.reviewNote()}">Відгук</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

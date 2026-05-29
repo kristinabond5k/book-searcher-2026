@@ -1,0 +1,16 @@
+server:
+  port: 8081
+  error:
+    include-message: always
+
+spring:
+  config:
+    import: optional:classpath:application-local.yml
+  thymeleaf:
+    cache: false
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:postgres}
+
+openlibrary:
+  api:
+    base-url: 'https://openlibrary.org'

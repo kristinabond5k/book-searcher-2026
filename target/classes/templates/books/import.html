@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Імпорт книги з OpenLibrary</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap narrow">
+    <h1>Імпорт книги з OpenLibrary</h1>
+    <p class="muted">Введіть id work (наприклад <code>OL27448W</code> або <code>/works/OL27448W</code>).</p>
+
+    <form th:action="@{/ui/books/import}" method="post" class="stack">
+        <label>ID книги
+            <input type="text" name="imdbId" placeholder="OL27448W" required autocomplete="off">
+        </label>
+        <button type="submit" class="btn">Завантажити дані</button>
+    </form>
+
+    <p class="muted">REST: <code>POST /api/books/import</code> з тілом <code>{"imdbId":"OL27448W"}</code></p>
+    <a class="muted" th:href="@{/ui/books}">← до списку</a>
+</main>
+</body>
+</html>
