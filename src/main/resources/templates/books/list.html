@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Усі книги</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap wrap--wide">
+    <header class="page-head">
+        <h1>Моя бібліотека</h1>
+        <p class="page-head__sub">Усі додані книги. Познач «Прочитано» на картці — запис потрапить у
+            <a th:href="@{/ui/history}">історію</a> з сьогоднішньою датою. План на дату — у розділі
+            <a th:href="@{/ui/planner}">План читання</a>.</p>
+    </header>
+
+    <p th:if="${message}" class="flash" th:text="${message}"></p>
+
+    <div th:if="${!hasBooks}" class="muted empty-hint">Порожньо. Додай книги через
+        <a th:href="@{/ui/search}">пошук у шапці</a> (OpenLibrary).
+    </div>
+
+    <div class="book-grid" th:if="${hasBooks}">
+        <article class="book-card" th:each="m : ${cards}">
+            <a class="book-card__link" th:href="@{/ui/books/{id}/edit(id=${m.id()})}">
+                <div class="book-card__media">
+                    <img th:if="${m.posterUrl() != null && !#strings.isEmpty(m.posterUrl())}"
+                         th:src="${m.posterUrl()}"
+                         th:alt="${m.title()}"
+                         loading="lazy"
+                         width="280" height="350">
+                    <div class="book-card__placeholder"
+                         th:if="${m.posterUrl() == null || #strings.isEmpty(m.posterUrl())}">
+                        <span>Немає постера</span>
+                    </div>
+                    <span class="book-card__badge"
+                          th:classappend="' book-card__badge--' + ${m.status().name()}"
+                          th:text="${m.status().labelUk()}">статус</span>
+                </div>
+                <div class="book-card__body">
+                    <h3 class="book-card__title" th:text="${m.title()}">Назва</h3>
+                    <p class="book-card__year" th:if="${m.releaseYear() != null}" th:text="${m.releaseYear()}">2020</p>
+                    <p class="book-card__year" th:if="${m.totalPages() != null}" th:text="${m.totalPages() + ' стор.'}">300 стор.</p>
+                    <p class="book-card__plot"
+                       th:if="${m.plotSummary() != null && !#strings.isEmpty(m.plotSummary())}"
+                       th:text="${#strings.abbreviate(m.plotSummary(), 130)}">Опис</p>
+                </div>
+            </a>
+            <div class="book-card__actions book-card__actions--split">
+                <form th:action="@{/ui/books/{id}/toggle-watched(id=${m.id()})}" method="post" class="watched-toggle">
+                    <label class="watched-toggle__label">
+                        <input type="checkbox" th:checked="${m.watched()}" onchange="this.form.submit()">
+                        <span>Прочитано</span>
+                    </label>
+                </form>
+                <div class="book-card__quick">
+                    <a class="btn small" th:href="@{/ui/planner}">У план читання</a>
+                    <form th:action="@{/ui/books/{id}/delete(id=${m.id()})}" method="post" class="inline"
+                          onsubmit="return confirm('Видалити книгу?');">
+                        <button type="submit" class="btn small danger">Видалити</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

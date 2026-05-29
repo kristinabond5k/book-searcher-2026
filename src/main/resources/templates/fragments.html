@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<body>
+<header class="nav" th:fragment="nav">
+    <span class="brand"><a th:href="@{/ui/books}">Читальня</a></span>
+
+    <form class="nav-search" th:action="@{/ui/search}" method="get" role="search">
+        <input type="search"
+               name="q"
+               th:value="${navSearchQuery != null ? navSearchQuery : ''}"
+               placeholder="Пошук книг (OpenLibrary)…"
+               autocomplete="off"
+               aria-label="Пошук у OpenLibrary">
+        <button type="submit" class="btn small">Шукати</button>
+    </form>
+
+    <nav class="nav-links">
+        <a th:href="@{/ui/books}">Книги</a>
+        <a th:href="@{/ui/planner}">План читання</a>
+        <a th:href="@{/ui/history}">Прочитане</a>
+    </nav>
+</header>
+</body>
+</html>

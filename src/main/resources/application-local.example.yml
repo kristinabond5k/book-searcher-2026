@@ -1,0 +1,5 @@
+# Локальні перевизначення (за потреби).
+
+openlibrary:
+  api:
+    base-url: "https://openlibrary.org"

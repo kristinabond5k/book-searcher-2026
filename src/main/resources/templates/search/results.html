@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пошук книг</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap wrap--wide">
+    <h1>Пошук у OpenLibrary</h1>
+    <p class="muted">Введи назву книги в полі пошуку в шапці. Натисни «Додати в базу» — книга збережеться у твоїй базі
+        (якщо ще не було).</p>
+
+    <p th:if="${searchError}" class="error" th:text="${searchError}"></p>
+
+    <div th:if="${query != null && !query.isEmpty() && results != null && results.isEmpty() && searchError == null}"
+         class="muted">Нічого не знайдено. Спробуй іншу назву.</div>
+
+    <ul class="search-results" th:if="${results != null && !results.isEmpty()}">
+        <li class="search-result" th:each="r : ${results}">
+            <div class="search-result__poster">
+                <img th:if="${r.posterUrl() != null}" th:src="${r.posterUrl()}" alt="" loading="lazy" width="110" height="138">
+                <div class="search-result__no-poster" th:if="${r.posterUrl() == null}">Немає</div>
+            </div>
+            <div class="search-result__meta">
+                <h3 th:text="${r.title()}">Title</h3>
+                <p class="muted" th:text="${r.year()}">2020</p>
+                <p class="muted small" th:text="${r.imdbId()}">OL…W</p>
+            </div>
+            <form th:action="@{/ui/search/add}" method="post" class="search-result__add">
+                <input type="hidden" name="imdbId" th:value="${r.imdbId()}">
+                <button type="submit" class="btn small">Додати в базу</button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

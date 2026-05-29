@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Помилка</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap">
+    <h1 th:text="${status}">500</h1>
+    <p th:text="${error}">Помилка</p>
+    <p th:if="${message != null && !#strings.isEmpty(message)}" th:text="${message}"></p>
+    <p class="muted" th:if="${path != null}" th:text="${path}"></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>План читання</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<main class="wrap wrap--wide">
+    <h1>План читання за дедлайнами</h1>
+    <p class="muted">Обери книгу та дедлайн, до якого хочеш прочитати її повністю. Кнопка «Прочитано» переносить книгу в
+        <a th:href="@{/ui/history}">історію</a>.</p>
+
+    <p th:if="${message}" class="flash" th:text="${message}"></p>
+
+    <section class="planner-add card-panel">
+        <h2>Додати до плану</h2>
+        <form class="stack planner-form" th:action="@{/ui/planner/add}" method="post">
+            <label>Книга
+                <select name="bookId" required>
+                    <option value="" disabled selected>— обери книгу —</option>
+                    <option th:each="b : ${books}" th:value="${b.id()}" th:text="${b.title()}">Книга</option>
+                </select>
+            </label>
+            <label>Дедлайн
+                <input type="date" name="plannedDate" required th:value="${defaultDate}">
+            </label>
+            <button type="submit" class="btn">Додати в план</button>
+        </form>
+    </section>
+
+    <section th:if="${days == null || days.isEmpty()}" class="muted empty-hint">Поки нема запланованих дат.</section>
+
+    <section class="planner-timeline" th:if="${days != null && !days.isEmpty()}">
+        <h2>Календар</h2>
+        <div class="planner-day" th:each="d : ${days}">
+            <h3 class="planner-day__date"
+                th:text="${T(java.time.format.DateTimeFormatter).ofPattern('dd.MM.yyyy').format(d.date())}">01.01.2026</h3>
+            <div class="planner-day__grid">
+                <article class="mini-card mini-card--planner" th:each="it : ${d.items()}">
+                    <img th:if="${it.posterUrl() != null && !#strings.isEmpty(it.posterUrl())}"
+                         th:src="${it.posterUrl()}" alt="" loading="lazy">
+                    <div class="mini-card__body">
+                        <a th:href="@{/ui/books/{id}/edit(id=${it.bookId()})}" th:text="${it.title()}">Книга</a>
+                        <p class="muted small"
+                           th:text="${it.totalPages() != null ? ('Сторінок у книзі: ' + it.totalPages()) : 'Сторінки не вказані'}">Сторінок у книзі</p>
+                        <form th:action="@{/ui/planner/update-review}" method="post" class="stack">
+                            <input type="hidden" name="taskId" th:value="${it.taskId()}">
+                            <label>Відгук
+                                <textarea name="reviewNote" rows="2" th:text="${it.reviewNote()}"></textarea>
+                            </label>
+                            <button type="submit" class="btn small">Зберегти відгук</button>
+                        </form>
+                        <div class="mini-card__actions">
+                            <form th:action="@{/ui/planner/mark-watched}" method="post" class="inline"
+                                  onsubmit="return confirm('Позначити книгу як прочитану?');">
+                                <input type="hidden" name="taskId" th:value="${it.taskId()}">
+                                <button type="submit" class="btn small">Прочитано</button>
+                            </form>
+                            <form th:action="@{/ui/planner/remove-task}" method="post" class="inline"
+                                  onsubmit="return confirm('Прибрати з плану без позначки «прочитано»?');">
+                                <input type="hidden" name="taskId" th:value="${it.taskId()}">
+                                <button type="submit" class="btn small danger" title="Прибрати з плану">×</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
